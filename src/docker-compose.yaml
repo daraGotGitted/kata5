@@ -4,27 +4,79 @@ services:
     container_name: consul
     ports:
       - "8500:8500"
-    command: "agent -dev -client=0.0.0.0"
+      - "8060:8060/udp"
+      - "8060:8060/tcp"
+    command: "agent -dev -client=0.0.0.0 -dns-port=8060"
 
-  app-java:
+  catalog-v1:
     build:
       context: ..
       dockerfile: src/Dockerfile
-    container_name: app-java
-    ports:
-      - "8080:8080"
+    container_name: catalog-v1
     environment:
-      - SPRING_CLOUD_CONSUL_HOST=consul
-      - SPRING_CLOUD_CONSUL_PORT=8500
+      - CONSUL_HOST=consul
+      - CONSUL_PORT=8500
+      - SERVICE_NAME=catalog-v1
+      - SERVICE_ID=catalog-v1-1
+      - SERVICE_ADDRESS=catalog-v1
+      - NODE_ID=v1-node-1
+    depends_on:
+      - consul
+
+  catalog-v1-b:
+    build:
+      context: ..
+      dockerfile: src/Dockerfile
+    container_name: catalog-v1-b
+    environment:
+      - CONSUL_HOST=consul
+      - CONSUL_PORT=8500
+      - SERVICE_NAME=catalog-v1
+      - SERVICE_ID=catalog-v1-2
+      - SERVICE_ADDRESS=catalog-v1-b
+      - NODE_ID=v1-node-2
+    depends_on:
+      - consul
+
+  catalog-v2:
+    build:
+      context: ..
+      dockerfile: src/Dockerfile
+    container_name: catalog-v2
+    environment:
+      - CONSUL_HOST=consul
+      - CONSUL_PORT=8500
+      - SERVICE_NAME=catalog-v2
+      - SERVICE_ID=catalog-v2-1
+      - SERVICE_ADDRESS=catalog-v2
+      - NODE_ID=v2-node-1
+    depends_on:
+      - consul
+
+  catalog-v2-b:
+    build:
+      context: ..
+      dockerfile: src/Dockerfile
+    container_name: catalog-v2-b
+    environment:
+      - CONSUL_HOST=consul
+      - CONSUL_PORT=8500
+      - SERVICE_NAME=catalog-v2
+      - SERVICE_ID=catalog-v2-2
+      - SERVICE_ADDRESS=catalog-v2-b
+      - NODE_ID=v2-node-2
     depends_on:
       - consul
 
   nginx:
     image: nginx:alpine
     container_name: nginx
+    restart: on-failure
     ports:
       - "80:80"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
-      - app-java
+      - consul
+      - catalog-v1
+      - catalog-v2

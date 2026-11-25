@@ -1,9 +1,8 @@
-import io.javalin.Javalin;
+import ulpgc.software.BookServer;
 
 public class Main {
     public static void main() {
-        Javalin.create(config -> {
-            config.routes.get("/", ctx -> ctx.result("Hola desde nginx"));
-        }).start(8080);
+        BookServer s = new BookServer(8080);
+        s.run();
     }
 }

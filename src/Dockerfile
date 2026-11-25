@@ -1,5 +1,5 @@
 FROM eclipse-temurin:27-jdk
-LABEL authors="dara"
+LABEL authors="Hugo Pérez Sosa"
 
 WORKDIR /app
 
