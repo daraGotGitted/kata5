@@ -37,3 +37,30 @@ Rep-2: Cambio de puertos<br>
 Rep-3: Mejora general de servidor<br>
 
 ## Evidencias de verificación o pruebas realizadas
+
+`curl -iL -X POST -G "http://localhost/api/v1/books/book"   --data-urlencode "title=The Pragmatic Programmer"   --data-urlencode "author=Andrew Hunt"`
+
+```
+HTTP/1.1 200 OK
+Server: nginx/1.31.10
+Date: Tue, 08 Dec 2026 19:32:54 GMT
+Content-Type: text/plain
+Content-Length: 10
+Connection: keep-alive
+```
+
+`curl -iL http://localhost/api/v1/books/book?id=0`
+```
+HTTP/1.1 200 OK
+Server: nginx/1.31.10
+Date: Tue, 08 Dec 2026 19:33:24 GMT
+Content-Type: text/plain
+Content-Length: 79
+Connection: keep-alive
+
+{
+  "id": 0,
+  "title": "The Pragmatic Programmer",
+  "author": "Andrew Hunt"
+}
+```
