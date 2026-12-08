@@ -1,3 +1,3 @@
 package ulpgc.software;
 
-public record Book(int id, String title) {};
+public record Book(int id, String title, String author) {};
