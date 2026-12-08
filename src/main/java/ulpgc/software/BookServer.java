@@ -1,8 +1,9 @@
-
 package ulpgc.software;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonObject;
 import io.javalin.Javalin;
-import com.google.gson.*;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -11,10 +12,12 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
+import java.util.List;
 
 public class BookServer {
     private final int port;
-    private final ArrayList<Book> bookList = new ArrayList<>();
+    private final List<Book> bookList = new ArrayList<>();
+    private final Gson gson = new GsonBuilder().setPrettyPrinting().create();
 
     private final String nodeId;
     private final String serviceId;
@@ -29,8 +32,8 @@ public class BookServer {
         this.serviceAddress = System.getenv().getOrDefault("SERVICE_ADDRESS", "localhost");
     }
 
-    private void addBook(String t, String author) {
-        this.bookList.add(new Book(bookList.size(), t, author));
+    private void addBook(String title, String author) {
+        this.bookList.add(new Book(this.bookList.size(), title, author));
     }
 
     private Book getBook(int id) {
@@ -40,7 +43,6 @@ public class BookServer {
     private void modBook(int id, String title, String author) {
         this.bookList.set(id, new Book(id, title, author));
     }
-
 
     public void run() {
         Javalin.create(config -> {
@@ -54,29 +56,27 @@ public class BookServer {
                     return;
                 }
 
-                Gson gson = new GsonBuilder().setPrettyPrinting().create();
-                ctx.status(200).result(gson.toJson(getBook(Integer.parseInt(idStr))));
+                ctx.status(200).result(this.gson.toJson(getBook(Integer.parseInt(idStr))));
             });
 
             config.routes.get("/author/{author}", ctx -> {
                 String author = ctx.pathParam("author");
-                ArrayList<Book>bal = new ArrayList<>();
-                for(Book b : this.bookList) {
-                    if(b.author().equals(author)) {
-                        bal.add(b);
+                List<Book> matchingBooks = new ArrayList<>();
+                for (Book book : this.bookList) {
+                    if (book.author().equals(author)) {
+                        matchingBooks.add(book);
                     }
                 }
 
-                if(bal.isEmpty()) {
+                if (matchingBooks.isEmpty()) {
                     ctx.status(400).result("No books found for author");
                     return;
                 }
 
-                Gson gson = new GsonBuilder().setPrettyPrinting().create();
-                ctx.status(200).result(gson.toJson(bal));
+                ctx.status(200).result(this.gson.toJson(matchingBooks));
             });
 
-            config.routes.post("/book", ctx-> {
+            config.routes.post("/book", ctx -> {
                 String title = ctx.queryParam("title");
                 String author = ctx.queryParam("author");
                 addBook(title, author);
@@ -112,6 +112,7 @@ public class BookServer {
             );
         }).start(this.port);
 
+        System.out.println("BookServer started on port " + this.port);
         registerInConsul();
     }
 
@@ -124,9 +125,7 @@ public class BookServer {
             }
         }
 
-        throw new IllegalStateException(
-                "Couldn't find " + hostname
-        );
+        throw new IllegalStateException("Couldn't find " + hostname);
     }
 
     private void registerInConsul() {
@@ -150,7 +149,7 @@ public class BookServer {
             JsonObject check = new JsonObject();
             check.addProperty(
                     "HTTP",
-                    "http://" + resolvedAddress + ":" + port + "/health"
+                    "http://" + resolvedAddress + ":" + this.port + "/health"
             );
             check.addProperty("Interval", "10s");
 
@@ -173,8 +172,8 @@ public class BookServer {
             );
 
             System.out.println(
-                    "Consul register (" + serviceName +
-                            " / " + nodeId + "): HTTP " +
+                    "Consul register (" + this.serviceName +
+                            " / " + this.nodeId + "): HTTP " +
                             response.statusCode()
             );
 
