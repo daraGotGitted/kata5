@@ -4,8 +4,8 @@
 El objetivo de esta kata consiste en la creación de un servidor simple Javalin usando NGINX y Consul.
 
 ## Cómo compilar y ejecutar
-Ejecutar en la ruta de Dockerfile
-`docker compose up -d --build`
+Ejecutar desde root del proyecto `mvn package -f pom.xml`<br>
+Ejecutar en la ruta de Dockerfile `docker compose up -d --build`<br>
 
 ## Dependencias y versión de JDK
 JDK Version 27
