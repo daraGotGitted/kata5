@@ -13,8 +13,8 @@ import java.net.http.HttpResponse;
 import java.util.ArrayList;
 
 public class BookServer {
-    private int port;
-    private ArrayList<Book> bookList = new ArrayList<>();
+    private final int port;
+    private final ArrayList<Book> bookList = new ArrayList<>();
 
     private final String nodeId;
     private final String serviceId;
@@ -95,6 +95,11 @@ public class BookServer {
 
                 if (title == null || title.isBlank()) {
                     ctx.status(400).result("No title query");
+                    return;
+                }
+
+                if (author == null || author.isBlank()) {
+                    ctx.status(400).result("No author query");
                     return;
                 }
 
