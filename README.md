@@ -2,7 +2,11 @@
 
 ## Objetivo de la entrega
 El objetivo de esta kata consiste en la creación de un servidor simple Javalin usando NGINX y Consul.
- 
+
+## Cómo compilar y ejecutar
+Ejecutar en la ruta de Dockerfile
+`docker compose up -d --build`
+
 ## Dependencias y versión de JDK
 JDK Version 27
 
